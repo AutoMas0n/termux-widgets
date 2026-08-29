@@ -1,0 +1,15 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Auto-restart wrapper for tasks-widget-daemon
+UUID_FILE="$HOME/.config/tasks-widget/uuid"
+
+if [ ! -f "$UUID_FILE" ]; then
+  echo "No UUID saved. Run ~/.shortcuts/tasks-widget-daemon once to set it up." >&2
+  exit 1
+fi
+
+WIDGET_ID="$(cat "$UUID_FILE")"
+
+while true; do
+  "$HOME/.shortcuts/tasks-widget-daemon" "$WIDGET_ID"
+  sleep 3
+done
