@@ -27,11 +27,12 @@ Home-screen launcher widget for Termux on Android using **Termux:GUI**.
 
 ## Files
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
 | `scripts/tasks-widget-daemon` | The daemon — runs as a background activity, listens for widget clicks |
 | `scripts/tasks-widget-daemon-loop` | Auto-restart wrapper — relaunches daemon if killed |
 | `scripts/tasks-widget-boot` | Termux:Boot hook — auto-starts at boot |
+| `tasks/` | Task scripts listed by the Tasks button (one per file) |
 
 ## Setup
 
@@ -50,6 +51,10 @@ cp scripts/tasks-widget-daemon ~/.shortcuts/
 cp scripts/tasks-widget-daemon-loop ~/.shortcuts/
 cp scripts/tasks-widget-boot ~/.termux/boot/tasks-widget
 chmod +x ~/.shortcuts/tasks-widget-daemon ~/.shortcuts/tasks-widget-daemon-loop ~/.termux/boot/tasks-widget
+
+# Optional: install the example task scripts
+cp -r tasks ~/.shortcuts/tasks
+chmod +x ~/.shortcuts/tasks/*
 ```
 
 **Place widget:**
@@ -68,6 +73,8 @@ chmod +x ~/.shortcuts/tasks-widget-daemon ~/.shortcuts/tasks-widget-daemon-loop 
 ## Adding task scripts
 
 Drop any executable script in `~/.shortcuts/tasks/`. The widget's Tasks button lists them all via `termux-dialog radio`.
+
+Example task scripts are in `tasks/` — they fire HTTP POSTs to trigger quick actions (baby tracking, IoT, etc.). Use them as a template for your own.
 
 ## Extending — adding custom buttons
 

@@ -1,0 +1,2 @@
+#!/data/data/com.termux/files/usr/bin/sh
+curl -X POST -s "http://192.168.2.90:55055/api/quick/diaper/both" && termux-vibrate -d 50
