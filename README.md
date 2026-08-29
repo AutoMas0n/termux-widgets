@@ -90,11 +90,49 @@ Edit `tasks-widget-daemon` — two places:
    ```bash
    elif [ "$id" = "$btn_xxx" ]; then
      result="$(termux-dialog confirm -t "Run?")"
-     if echo "$result" | grep -q '"text":"yes"'; then
+     code="$(echo "$result" | grep -o '"code":[[:space:]]*[0-9]*' | grep -o '[0-9][0-9]*')"
+     if [ "$code" = "0" ]; then
        bash ~/.shortcuts/xxx.sh &
      fi
    fi
    ```
+
+### ⚠️ Parsing `termux-dialog` output
+
+`termux-dialog` prints **pretty-printed JSON with spaces** after colons:
+```
+{
+  "code": -1,
+  "text": "Diaper Pee",
+  "index": 1
+}
+```
+
+**Three gotchas that WILL break your event loop:**
+
+1. **Regex must allow spaces after colons.** `grep -o '"index":[0-9]*'` won't match `"index": 1`. Always use `'"index":[[:space:]]*[0-9]*'`.
+
+2. **`radio`, `sheet`, `spinner` always return `code: -1` even on selection.** Never gate on `code: 0` for these — only `confirm` distinguishes yes from cancel.
+
+3. **`grep -o '[0-9]*'` matches zero-length strings.** Use `[0-9][0-9]*` (or `[0-9]+` with `grep -P`) to require at least one digit.
+
+**Correct pattern for radio/sheet/spinner:**
+```bash
+result="$(termux-dialog radio -t "Select" -v "a,b,c" 2>/dev/null)"
+idx="$(echo "$result" | grep -o '"index":[[:space:]]*[0-9]*' | grep -o '[0-9][0-9]*')"
+if [ -n "$idx" ] && [ "$idx" -ge 0 ] 2>/dev/null; then
+  # run selected item
+fi
+```
+
+**Correct pattern for confirm:**
+```bash
+result="$(termux-dialog confirm -t "Proceed?" 2>/dev/null)"
+code="$(echo "$result" | grep -o '"code":[[:space:]]*[0-9]*' | grep -o '[0-9][0-9]*')"
+if [ "$code" = "0" ]; then
+  # user confirmed
+fi
+```
 
 ## Troubleshooting
 
@@ -102,3 +140,4 @@ Edit `tasks-widget-daemon` — two places:
 - **Widget tap does nothing** — daemon was killed. Run `~/.shortcuts/tasks-widget-daemon-loop`.
 - **Black overlay appears** — old daemon. Update to latest (uses background activity, no dialog popup).
 - **Daemon dies quickly** — check `~/.config/tasks-widget/uuid` matches the widget's UUID. Delete and rerun.
+- **Dialog opens but task doesn't run** — `termux-dialog` JSON parsing bug. The regex `'"index":[0-9]*'` fails on pretty-printed JSON (has spaces after colons). Also `radio` always returns `code: -1` — don't gate on `code: 0`. See the **Parsing** section above.
