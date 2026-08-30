@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/data/data/com.termux/files/usr/bin/sh
 # Termux:Boot — start tasks widget daemon
 UUID_FILE="$HOME/.config/tasks-widget/uuid"
 
@@ -6,12 +6,5 @@ if [ ! -f "$UUID_FILE" ]; then
   exit 0
 fi
 
-# wait for Termux:GUI plugin
-for i in 1 2 3 4 5; do
-  if [ -S /data/data/com.termux/files/usr/var/run/termux-gui.sock ] 2>/dev/null; then
-    break
-  fi
-  sleep 2
-done
-
+# Prevent CPU sleep so daemon doesn't get killed
 exec "$HOME/.shortcuts/tasks-widget-daemon-loop"

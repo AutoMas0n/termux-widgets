@@ -21,6 +21,10 @@ Home-screen launcher widget for Termux on Android using **Termux:GUI**.
                   │
 ┌─────────────────▼────────────────────────┐
 │  tasks-widget-daemon-loop (bash wrapper) │
+│  • Acquires `termux-wake-lock` to        │
+│    prevent CPU deep sleep                │
+│  • Holds ongoing notification so Android │
+│    deprioritizes it for OOM killing      │
 │  • Auto-restart if Android kills daemon  │
 └──────────────────────────────────────────┘
 ```
@@ -43,6 +47,11 @@ Home-screen launcher widget for Termux on Android using **Termux:GUI**.
   pkg install termux-gui-bash termux-api
   ```
 - Optional: [Termux:Boot](https://f-droid.org/packages/com.termux.boot/) for auto-start
+
+  > **Critical stability fix:** the loop script acquires a `termux-wake-lock` on
+  > start. Without this, Android kills the daemon when the screen turns off.
+  > Also exclude Termux from battery optimization (Settings → Apps → Termux →
+  > Battery → Unrestricted).
 
 **Install:**
 ```bash
@@ -138,6 +147,7 @@ fi
 
 - **"tg_widget_layout fails"** — placed wrong widget type. Must be **Termux:GUI Widget**, not Termux:Widget.
 - **Widget tap does nothing** — daemon was killed. Run `~/.shortcuts/tasks-widget-daemon-loop`.
+- **Widget keeps dying after screen-off** — missing `termux-wake-lock`. The loop script now acquires it, but make sure you're running the updated version. Also exclude Termux from battery optimization.
 - **Black overlay appears** — old daemon. Update to latest (uses background activity, no dialog popup).
 - **Daemon dies quickly** — check `~/.config/tasks-widget/uuid` matches the widget's UUID. Delete and rerun.
 - **Dialog opens but task doesn't run** — `termux-dialog` JSON parsing bug. The regex `'"index":[0-9]*'` fails on pretty-printed JSON (has spaces after colons). Also `radio` always returns `code: -1` — don't gate on `code: 0`. See the **Parsing** section above.

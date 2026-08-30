@@ -1,6 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Auto-restart wrapper for tasks-widget-daemon
+# Acquires wake lock + notification to keep Android from killing the background process
 UUID_FILE="$HOME/.config/tasks-widget/uuid"
+
+# Prevent CPU deep sleep — without this, Android kills us on screen-off
+termux-wake-lock 2>/dev/null
 
 if [ ! -f "$UUID_FILE" ]; then
   echo "No UUID saved. Run ~/.shortcuts/tasks-widget-daemon once to set it up." >&2
@@ -9,7 +13,19 @@ fi
 
 WIDGET_ID="$(cat "$UUID_FILE")"
 
+# Ongoing notification = Android deprioritizes this process for OOM killing
+NOTIF_ID="tasks-widget-daemon"
+termux-notification \
+  --id "$NOTIF_ID" \
+  --title "🧸 Tasks" \
+  --content "Widget active" \
+  --priority min \
+  --ongoing \
+  --alert-once 2>/dev/null
+
 while true; do
   "$HOME/.shortcuts/tasks-widget-daemon" "$WIDGET_ID"
   sleep 3
 done
+
+termux-notification --id "$NOTIF_ID" --remove 2>/dev/null
